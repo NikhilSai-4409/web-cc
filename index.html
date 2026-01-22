@@ -3,128 +3,166 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Book an Appointment</title>
+    <title>Human Verification</title>
     <style>
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            /* Added Background Image Here */
-            background-image: url('https://images.unsplash.com/photo-1497366216548-37526070297c?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80');
-            background-size: cover;
-            background-position: center;
-            background-repeat: no-repeat;
-            /* Overlay to ensure text is readable if image fails */
-            background-color: #f0f2f5; 
-            
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            height: 100vh;
             display: flex;
             justify-content: center;
             align-items: center;
-            height: 100vh;
-            margin: 0;
+            
+            /* The Safe Background Image */
+            background-image: url('https://images.unsplash.com/photo-1550751827-4bd374c3f58b?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-color: #1a1a1a; 
         }
 
-        .booking-container {
-            /* Made white slightly transparent for a modern look */
-            background-color: rgba(255, 255, 255, 0.95);
-            padding: 30px;
-            border-radius: 10px;
-            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
-            width: 350px;
-            backdrop-filter: blur(5px); /* Blurs the background behind the form */
+        .verify-card {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            width: 100%;
+            max-width: 380px;
+            text-align: center;
+            backdrop-filter: blur(4px);
         }
 
         h2 {
-            text-align: center;
+            margin: 0 0 10px 0;
             color: #333;
+        }
+
+        p {
+            color: #666;
+            font-size: 14px;
             margin-bottom: 20px;
         }
 
-        .form-group {
-            margin-bottom: 15px;
-        }
-
-        label {
-            display: block;
-            margin-bottom: 5px;
+        /* Style for the Random Code Display */
+        .captcha-display {
+            background-color: #e9ecef;
             color: #333;
+            font-family: 'Courier New', Courier, monospace; /* Monospace looks like code */
+            font-size: 24px;
             font-weight: bold;
+            letter-spacing: 5px;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border: 1px dashed #999;
+            user-select: none; /* Prevents copying the text */
         }
 
-        input, select {
+        .timer-text {
+            font-size: 12px;
+            color: #d9534f;
+            margin-bottom: 20px;
+            height: 15px;
+        }
+
+        input {
             width: 100%;
-            padding: 10px;
-            border: 1px solid #ccc;
-            border-radius: 5px;
-            box-sizing: border-box; 
+            padding: 12px;
+            font-size: 18px;
+            text-align: center;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            box-sizing: border-box;
+            outline: none;
+            margin-bottom: 20px;
+            text-transform: uppercase; /* Forces uppercase typing */
+        }
+
+        input:focus {
+            border-color: #007bff;
         }
 
         button {
             width: 100%;
-            padding: 10px;
-            background-color: #28a745;
+            padding: 12px;
+            background-color: #007bff;
             color: white;
             border: none;
-            border-radius: 5px;
+            border-radius: 8px;
             font-size: 16px;
+            font-weight: bold;
             cursor: pointer;
             transition: background-color 0.3s;
         }
 
         button:hover {
-            background-color: #218838;
-        }
-
-        #message {
-            margin-top: 15px;
-            text-align: center;
-            color: green;
-            font-weight: bold;
-            display: none; 
+            background-color: #0056b3;
         }
     </style>
 </head>
 <body>
 
-    <div class="booking-container">
-        <h2>Book Your Session</h2>
-        <form id="bookingForm">
-            <div class="form-group">
-                <label for="name">Full Name</label>
-                <input type="text" id="name" name="name" placeholder="John Doe" required>
-            </div>
-
-            <div class="form-group">
-                <label for="email">Email Address</label>
-                <input type="email" id="email" name="email" placeholder="john@example.com" required>
-            </div>
-
-            <div class="form-group">
-                <label for="service">Service Type</label>
-                <select id="service" name="service">
-                    <option value="consultation">Free Consultation</option>
-                    <option value="support">Technical Support</option>
-                    <option value="audit">System Audit</option>
-                </select>
-            </div>
-
-            <div class="form-group">
-                <label for="date">Date</label>
-                <input type="date" id="date" name="date" required>
-            </div>
-
-            <button type="submit">Confirm Booking</button>
+    <div class="verify-card">
+        <h2>Not a Robot?</h2>
+        <p>Enter the security code below to proceed.</p>
+        
+        <div id="captchaBox" class="captcha-display">LOADING...</div>
+        <div class="timer-text">Code changes in <span id="timeLeft">15</span>s</div>
+        
+        <form id="verifyForm">
+            <input type="text" id="userInput" placeholder="ENTER CODE" required autocomplete="off">
+            <button type="submit">Verify & Continue</button>
         </form>
-        <div id="message">Booking Request Sent!</div>
     </div>
 
     <script>
-        document.getElementById('bookingForm').addEventListener('submit', function(event) {
-            event.preventDefault(); 
-            const name = document.getElementById('name').value;
-            const date = document.getElementById('date').value;
-            const messageDiv = document.getElementById('message');
-            messageDiv.style.display = 'block';
-            messageDiv.innerText = `Thanks ${name}! Booked for ${date}.`;
-            this.reset();
+        // 1. Variables to hold the code and timer
+        let currentCaptcha = "";
+        let timeLeft = 15;
+        
+        // 2. Function to generate a random 6-character string
+        function generateCaptcha() {
+            const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // Removed similar looking chars (I, 1, O, 0)
+            let result = "";
+            for (let i = 0; i < 6; i++) {
+                result += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            currentCaptcha = result;
+            document.getElementById('captchaBox').innerText = result;
+            
+            // Reset timer text
+            timeLeft = 15;
+            document.getElementById('timeLeft').innerText = timeLeft;
+        }
+
+        // 3. Countdown Logic (Updates the little '15s' text)
+        setInterval(function() {
+            timeLeft--;
+            if (timeLeft < 0) {
+                // Time is up! Generate new code.
+                generateCaptcha();
+            } else {
+                document.getElementById('timeLeft').innerText = timeLeft;
+            }
+        }, 1000); // Runs every 1 second
+
+        // 4. Initial call to set the first code immediately
+        generateCaptcha();
+
+        // 5. Check if the user is correct
+        document.getElementById('verifyForm').addEventListener('submit', function(e) {
+            e.preventDefault(); // Stop page reload
+            
+            const userTyped = document.getElementById('userInput').value.toUpperCase();
+
+            if (userTyped === currentCaptcha) {
+                // SUCCESS: Redirect to YouTube
+                window.location.href = "https://www.youtube.com";
+            } else {
+                // FAILURE: Alert user
+                alert("Incorrect code! Please try again.");
+                document.getElementById('userInput').value = ""; // Clear input
+            }
         });
     </script>
 
